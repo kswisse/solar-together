@@ -324,11 +324,20 @@ test("12. admin loading state is shown while data is in flight", async () => {
   await adminPage.goto("/groups");
   await adminPage.route("**/api/admin/overview", async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 2500));
-    await route.continue();
+    // The page may move on while the request is held, which disposes the route; forwarding
+    // a disposed route only produces "Route is already handled!" noise.
+    await route.continue().catch(() => undefined);
   });
   await adminPage.goto("/admin");
   await expect(adminPage.getByText("Đang tải dữ liệu quản trị…")).toBeVisible();
   await shot(adminPage, "12-admin-loading");
+  // Wait for the held request before removing the route: a handler that is still sleeping
+  // after this test ends throws in the middle of the next test.
+  await adminPage
+    .waitForResponse((response) => response.url().includes("/api/admin/overview"), {
+      timeout: 15_000,
+    })
+    .catch(() => undefined);
   await adminPage.unroute("**/api/admin/overview");
 });
 
