@@ -384,7 +384,15 @@ Lần này tái hiện 2/2 lần và đã tìm ra nguyên nhân; sau khi sửa, 
 | `npx playwright test` | **13 passed** (22.1s) sau khi sửa D14 |
 | Docker Compose rebuild + health | backend/frontend healthy, `/` 200, `/api/health` 200 |
 
-### J.4 Điểm chặn còn lại cho bản công khai
+### J.4 Kiểm chứng trên GitHub và trên bản build demo thật
+
+| Kiểm tra | Kết quả |
+|---|---|
+| GitHub Actions `CI` trên `main` (run 46252185095) | **3/3 job success**: Backend tests (PostgreSQL), Frontend typecheck and build, Playwright E2E (docker compose) |
+| Lần chạy CI đầu tiên (run 46251447346) | Backend + Frontend success, E2E failure — nguyên nhân là route handler của test 12 còn ngủ sau khi test kết thúc (`Route is already handled!`). Đã sửa trong commit `bff39a3`; lần chạy sau xanh |
+| Build `NEXT_PUBLIC_DEMO_MODE=true` chạy thật (container riêng, cổng 3101) | `/` chứa nguyên văn banner; `/register` hiện "Bản trình diễn công khai không mở đăng ký"; `/login` **không** chứa `admin@demo.solartogether.vn`; `/solar-check` hiện ghi chú dữ liệu giả lập |
+
+### J.5 Điểm chặn còn lại cho bản công khai
 
 | ID | Điểm chặn | Trạng thái |
 |---|---|---|
@@ -396,7 +404,7 @@ Lần này tái hiện 2/2 lần và đã tìm ra nguyên nhân; sau khi sửa, 
 | J6 | Không có đặt lại mật khẩu / xác thực email | Giữ nguyên B1 — chấp nhận được vì bản công khai không mở đăng ký |
 | J7 | Rà soát pháp lý | Giữ nguyên B10 — bản trình diễn không được dùng cho khách hàng thật |
 
-### J.5 Phân loại lại mức sẵn sàng
+### J.6 Phân loại lại mức sẵn sàng
 
 | Mức | Kết luận | Căn cứ |
 |---|---|---|
