@@ -1,0 +1,4 @@
+# Keep the repository byte-identical across Windows and Linux so Docker builds and
+# shell scripts never receive CRLF.
+* text=auto eol=lf
+*.png binary

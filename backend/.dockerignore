@@ -1,0 +1,7 @@
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.test_solar_together.db
+.env
+Dockerfile

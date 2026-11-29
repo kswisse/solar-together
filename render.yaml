@@ -1,0 +1,77 @@
+# Render Blueprint for the Solar Together public competition demo.
+#
+# Two free Docker web services in Singapore. The database is Neon PostgreSQL (free plan,
+# `aws-ap-southeast-1`), NOT Render Postgres: Render's free database expires after 30 days.
+#
+# Values marked `sync: false` are prompted for once in the Render dashboard and are never
+# stored in this file. See RENDER_DEPLOYMENT.md for the exact order of operations.
+services:
+  - type: web
+    name: solar-together-backend
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/health
+    # `checksPass` deploys only after GitHub checks (the CI workflow) succeed.
+    # Change to `commit` in the dashboard if a flaky check ever blocks a demo.
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: DEMO_MODE
+        value: "true"
+      - key: ENVIRONMENT
+        value: demo
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: TOKEN_TTL_HOURS
+        value: "2"
+      - key: DEMO_SEED_NOTICE
+        value: "Public shared demo accounts use the documented demo password."
+      # Generated once by Render, never reused from the local development setup.
+      - key: SECRET_KEY
+        generateValue: true
+      # Neon pooled connection string, e.g.
+      # postgresql://USER:PASSWORD@ep-xxx-pooler.ap-southeast-1.aws.neon.tech/neondb
+      # The app rewrites the scheme to postgresql+psycopg2 and appends sslmode from
+      # DATABASE_SSLMODE.
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSLMODE
+        value: require
+      # Exact public frontend origin, e.g. https://solar-together-frontend.onrender.com
+      # No trailing slash, no wildcard.
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: DB_POOL_SIZE
+        value: "5"
+      - key: DB_MAX_OVERFLOW
+        value: "5"
+      - key: DB_POOL_RECYCLE
+        value: "300"
+
+  - type: web
+    name: solar-together-frontend
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
+    healthCheckPath: /
+    autoDeployTrigger: checksPass
+    envVars:
+      # Build-time values: Render passes service environment variables to `docker build`
+      # as build arguments, which is required because NEXT_PUBLIC_* is inlined into the
+      # client bundle during `next build`.
+      - key: NEXT_PUBLIC_DEMO_MODE
+        value: "true"
+      - key: NODE_ENV
+        value: production
+      # Public backend origin, e.g. https://solar-together-backend.onrender.com
+      - key: NEXT_PUBLIC_API_URL
+        sync: false
+      # Public frontend origin; used for metadata/absolute URLs.
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false

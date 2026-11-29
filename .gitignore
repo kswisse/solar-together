@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.db
+.pytest_cache/
+
+# Node
+node_modules/
+.next/
+*.tsbuildinfo
+
+# Env
+.env
+.env.local
+
+# Test output. The curated E2E screenshots in frontend/e2e/screenshots are kept as
+# audit evidence; the full visual-audit capture set is large and reproducible, so it is not
+# committed.
+frontend/e2e/.artifacts/
+frontend/e2e/screenshots/visual/
+
+# Local tooling state
+.freebuff/
